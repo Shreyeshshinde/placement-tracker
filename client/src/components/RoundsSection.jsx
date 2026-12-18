@@ -1,0 +1,113 @@
+import { useState } from 'react';
+import api, { parseError, unwrap } from '../api/client.js';
+import useFetch from '../hooks/useFetch.js';
+import Loading from './Loading.jsx';
+import ErrorState from './ErrorState.jsx';
+import EmptyState from './EmptyState.jsx';
+import Field from './Field.jsx';
+import { formatDate, toDateInput } from '../utils/format.js';
+
+const EMPTY = { date: '', type: '', outcome: '' };
+
+export default function RoundsSection({ applicationId }) {
+  const { data: rounds, loading, error, reload } = useFetch(
+    () => unwrap(api.get(`/applications/${applicationId}/rounds`)),
+    [applicationId]
+  );
+  const [form, setForm] = useState(EMPTY);
+  const [editingId, setEditingId] = useState(null); // null = adding, id = editing
+  const [showForm, setShowForm] = useState(false);
+  const [formError, setFormError] = useState({ message: '', fieldErrors: {} });
+  const [saving, setSaving] = useState(false);
+  const [actionError, setActionError] = useState('');
+
+  const openAdd = () => {
+    setForm(EMPTY);
+    setEditingId(null);
+    setFormError({ message: '', fieldErrors: {} });
+    setShowForm(true);
+  };
+  const openEdit = (r) => {
+    setForm({ date: toDateInput(r.date), type: r.type, outcome: r.outcome || '' });
+    setEditingId(r._id);
+    setFormError({ message: '', fieldErrors: {} });
+    setShowForm(true);
+  };
+  const close = () => setShowForm(false);
+
+  const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  async function onSubmit(e) {
+    e.preventDefault();
+    setSaving(true);
+    setFormError({ message: '', fieldErrors: {} });
+    try {
+      if (editingId) await api.patch(`/rounds/${editingId}`, form);
+      else await api.post(`/applications/${applicationId}/rounds`, form);
+      setShowForm(false);
+      reload();
+    } catch (err) {
+      setFormError(parseError(err));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDelete(r) {
+    if (!window.confirm(`Delete the ${r.type} round?`)) return;
+    setActionError('');
+    try {
+      await api.delete(`/rounds/${r._id}`);
+      reload();
+    } catch (err) {
+      setActionError(parseError(err).message);
+    }
+  }
+
+  return (
+    <section className="card">
+      <div className="section-header">
+        <h2>Rounds</h2>
+        {!showForm && <button type="button" className="btn btn-primary" onClick={openAdd}>+ Add round</button>}
+      </div>
+
+      {showForm && (
+        <form onSubmit={onSubmit} noValidate className="round-form">
+          {formError.message && <div className="alert alert-error" role="alert">{formError.message}</div>}
+          <Field label="Date *" name="date" type="date" value={form.date} onChange={onChange} error={formError.fieldErrors.date} />
+          <Field label="Type *" name="type" placeholder="OA, Technical, HR…" value={form.type} onChange={onChange} error={formError.fieldErrors.type} />
+          <Field label="Outcome" name="outcome" placeholder="Pending, Cleared, Rejected…" value={form.outcome} onChange={onChange} error={formError.fieldErrors.outcome} />
+          <div className="form-actions">
+            <button type="button" className="btn" onClick={close}>Cancel</button>
+            <button type="submit" className="btn btn-primary" disabled={saving}>
+              {saving ? 'Saving…' : editingId ? 'Save round' : 'Add round'}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {actionError && <div className="alert alert-error" role="alert">{actionError}</div>}
+
+      {loading && <Loading label="Loading rounds…" />}
+      {!loading && error && <ErrorState message={error} onRetry={reload} />}
+      {!loading && !error && rounds.length === 0 && !showForm && (
+        <EmptyState title="No rounds yet" message="Record OAs, interviews and their outcomes here." actionLabel="Add round" onAction={openAdd} />
+      )}
+      {!loading && !error && rounds.length > 0 && (
+        <ul className="list">
+          {rounds.map((r) => (
+            <li key={r._id}>
+              <span>{formatDate(r.date)}</span>
+              <strong>{r.type}</strong>
+              <span className="muted">{r.outcome || '—'}</span>
+              <span className="actions">
+                <button type="button" className="btn btn-small" onClick={() => openEdit(r)}>Edit</button>
+                <button type="button" className="btn btn-small btn-danger" onClick={() => handleDelete(r)}>Delete</button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
