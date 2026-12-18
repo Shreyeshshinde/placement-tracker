@@ -5,6 +5,7 @@ import useFetch from '../hooks/useFetch.js';
 import Loading from './Loading.jsx';
 import ErrorState from './ErrorState.jsx';
 import EmptyState from './EmptyState.jsx';
+import { useConfirm } from '../context/ConfirmContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import Field from './Field.jsx';
 import { formatDate, toDateInput } from '../utils/format.js';
@@ -23,6 +24,7 @@ export default function RoundsSection({ applicationId }) {
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState('');
   const toast = useToast();
+  const confirm = useConfirm();
 
   const openAdd = () => {
     setForm(EMPTY);
@@ -60,7 +62,7 @@ export default function RoundsSection({ applicationId }) {
   }
 
   async function handleDelete(r) {
-    if (!window.confirm(`Delete the ${r.type} round?`)) return;
+    if (!(await confirm({ title: 'Delete round?', message: `The ${r.type} round will be permanently deleted.` }))) return;
     setActionError('');
     try {
       await api.delete(`/rounds/${r._id}`);

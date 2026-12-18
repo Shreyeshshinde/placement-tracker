@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CalendarClock, ClipboardCheck, FileCode2, Plus, Send, Trophy, Users, XCircle } from 'lucide-react';
+import { Activity, CalendarClock, MessageSquareReply, ClipboardCheck, FileCode2, Plus, Send, Trophy, Users, XCircle } from 'lucide-react';
 import api, { STATUSES, unwrap } from '../api/client.js';
 import useFetch from '../hooks/useFetch.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -9,6 +9,47 @@ import EmptyState from '../components/EmptyState.jsx';
 import { daysUntil, formatDate, statusClass } from '../utils/format.js';
 
 const STATUS_ICONS = { Applied: Send, OA: FileCode2, Interview: Users, Offer: Trophy, Rejected: XCircle };
+
+function Pipeline({ counts, total }) {
+  const c = (s) => counts[s] || 0;
+  const responded = c('OA') + c('Interview') + c('Offer') + c('Rejected');
+  const active = c('Applied') + c('OA') + c('Interview');
+  const pct = (n) => (total ? Math.round((n / total) * 100) : 0);
+  const metrics = [
+    { label: 'Response rate', value: `${pct(responded)}%`, hint: `${responded} of ${total} heard back`, Icon: MessageSquareReply },
+    { label: 'Active', value: active, hint: 'Applied, OA or interviewing', Icon: Activity },
+    { label: 'Offers', value: c('Offer'), hint: `${pct(c('Offer'))}% of applications`, Icon: Trophy },
+  ];
+  return (
+    <section className="card">
+      <h2>Pipeline</h2>
+      <div className="pipeline-bar" role="img"
+        aria-label={STATUSES.map((s) => `${s} ${c(s)}`).join(', ')}>
+        {STATUSES.filter((s) => c(s) > 0).map((s) => (
+          <span key={s} className={`pipeline-seg seg-${s.toLowerCase()}`}
+            style={{ flexGrow: c(s) }} title={`${s}: ${c(s)} (${pct(c(s))}%)`} />
+        ))}
+      </div>
+      <ul className="pipeline-legend">
+        {STATUSES.map((s) => (
+          <li key={s}><span className={`legend-dot seg-${s.toLowerCase()}`} />{s} <strong>{c(s)}</strong></li>
+        ))}
+      </ul>
+      <div className="metric-grid">
+        {metrics.map(({ label, value, hint, Icon }) => (
+          <div key={label} className="metric">
+            <span className="metric-icon"><Icon size={18} /></span>
+            <div>
+              <div className="metric-value">{value}</div>
+              <div className="metric-label">{label}</div>
+              <div className="muted metric-hint">{hint}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -56,6 +97,8 @@ export default function Dashboard() {
               );
             })}
           </section>
+
+          <Pipeline counts={data.statusCounts} total={data.total} />
 
           <section className="card">
             <div className="section-header">

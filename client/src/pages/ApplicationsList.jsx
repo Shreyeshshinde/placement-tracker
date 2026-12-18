@@ -1,30 +1,34 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import api, { STATUSES, parseError, unwrap } from '../api/client.js';
 import useFetch from '../hooks/useFetch.js';
 import Loading from '../components/Loading.jsx';
 import ErrorState from '../components/ErrorState.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import { useConfirm } from '../context/ConfirmContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { formatDate, statusClass } from '../utils/format.js';
 
 const LIMIT = 10;
+const DEFAULT_SORT = '-createdAt';
 
 export default function ApplicationsList() {
   const [params, setParams] = useSearchParams();
   const status = params.get('status') || '';
   const q = params.get('q') || '';
   const page = Number(params.get('page')) || 1;
+  const sort = params.get('sort') || DEFAULT_SORT;
   const [search, setSearch] = useState(q);
   const [actionError, setActionError] = useState('');
   const toast = useToast();
+  const confirm = useConfirm();
 
-  const { data, loading, error, reload } = useFetch(
+  const { data, loading, error, reload, setData } = useFetch(
     () => unwrap(api.get('/applications', {
-      params: { status: status || undefined, q: q || undefined, page, limit: LIMIT, sort: '-createdAt' },
+      params: { status: status || undefined, q: q || undefined, page, limit: LIMIT, sort },
     })),
-    [status, q, page]
+    [status, q, page, sort]
   );
 
   // Debounce the search box into the URL.
@@ -42,8 +46,45 @@ export default function ApplicationsList() {
     setParams(next);
   }
 
+  // Optimistic status change: update the row now, roll back if the API refuses.
+  // Click a header: ascending first, then descending, then back to ascending.
+  function toggleSort(field) {
+    const next = sort === field ? `-${field}` : field;
+    update({ sort: next === DEFAULT_SORT ? '' : next, page: '' });
+  }
+
+  function SortHeader({ field, children }) {
+    const active = sort === field || sort === `-${field}`;
+    const Icon = !active ? ArrowUpDown : sort.startsWith('-') ? ArrowDown : ArrowUp;
+    return (
+      <th aria-sort={active ? (sort.startsWith('-') ? 'descending' : 'ascending') : 'none'}>
+        <button type="button" className={active ? 'sort-btn sort-active' : 'sort-btn'} onClick={() => toggleSort(field)}>
+          {children} <Icon size={13} />
+        </button>
+      </th>
+    );
+  }
+
+  async function handleStatusChange(app, newStatus) {
+    const previous = app.status;
+    if (newStatus === previous) return;
+    const setRowStatus = (s) => setData((d) => ({
+      ...d, items: d.items.map((x) => (x._id === app._id ? { ...x, status: s } : x)),
+    }));
+    setRowStatus(newStatus);
+    try {
+      await api.patch(`/applications/${app._id}`, { status: newStatus });
+      toast.success(`${app.company} moved to ${newStatus}`);
+      // Under a status filter the row no longer belongs on this page.
+      if (status && status !== newStatus) reload();
+    } catch (err) {
+      setRowStatus(previous);
+      toast.error(parseError(err).message || 'Could not update status');
+    }
+  }
+
   async function handleDelete(app) {
-    if (!window.confirm(`Delete ${app.company} — ${app.role}? Its rounds will be deleted too.`)) return;
+    if (!(await confirm({ title: `Delete ${app.company}?`, message: `${app.role} and all its rounds will be permanently deleted.` }))) return;
     setActionError('');
     try {
       await api.delete(`/applications/${app._id}`);
@@ -112,7 +153,12 @@ export default function ApplicationsList() {
             <table>
               <thead>
                 <tr>
-                  <th>Company</th><th>Role</th><th>Status</th><th>Applied</th><th>Deadline</th><th />
+                  <SortHeader field="company">Company</SortHeader>
+                  <th>Role</th>
+                  <SortHeader field="status">Status</SortHeader>
+                  <SortHeader field="appliedDate">Applied</SortHeader>
+                  <SortHeader field="deadline">Deadline</SortHeader>
+                  <th />
                 </tr>
               </thead>
               <tbody>
@@ -120,7 +166,16 @@ export default function ApplicationsList() {
                   <tr key={a._id}>
                     <td><Link to={`/applications/${a._id}`} className="company-cell"><span className="company-avatar">{a.company.charAt(0).toUpperCase()}</span><strong>{a.company}</strong></Link></td>
                     <td>{a.role}</td>
-                    <td><span className={statusClass(a.status)}>{a.status}</span></td>
+                    <td>
+                      <select
+                        className={`status-select ${statusClass(a.status)}`}
+                        value={a.status}
+                        onChange={(e) => handleStatusChange(a, e.target.value)}
+                        aria-label={`Change status of ${a.company}`}
+                      >
+                        {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                      </select>
+                    </td>
                     <td>{formatDate(a.appliedDate)}</td>
                     <td>{formatDate(a.deadline)}</td>
                     <td className="actions">

@@ -5,6 +5,7 @@ import api, { parseError, unwrap } from '../api/client.js';
 import useFetch from '../hooks/useFetch.js';
 import Loading from '../components/Loading.jsx';
 import ErrorState from '../components/ErrorState.jsx';
+import { useConfirm } from '../context/ConfirmContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import RoundsSection from '../components/RoundsSection.jsx';
 import { formatDate, statusClass } from '../utils/format.js';
@@ -13,6 +14,7 @@ export default function ApplicationDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
+  const confirm = useConfirm();
   const [deleteError, setDeleteError] = useState('');
   const { data: app, loading, error, reload } = useFetch(() => unwrap(api.get(`/applications/${id}`)), [id]);
 
@@ -20,7 +22,7 @@ export default function ApplicationDetail() {
   if (error) return <ErrorState message={error} onRetry={reload} />;
 
   async function handleDelete() {
-    if (!window.confirm(`Delete ${app.company} — ${app.role}? Its rounds will be deleted too.`)) return;
+    if (!(await confirm({ title: `Delete ${app.company}?`, message: `${app.role} and all its rounds will be permanently deleted.` }))) return;
     try {
       await api.delete(`/applications/${id}`);
       toast.success(`${app.company} deleted`);
