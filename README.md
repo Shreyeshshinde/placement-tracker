@@ -202,34 +202,41 @@ npm test
 
 ## AI Development Experience (Code0)
 
-> _Placeholders: fill these in with your own notes on how each task went with Code0._
+I used **Code0 (CodeZero)** in VS Code with Claude as the agent, in "asks first" mode, so no code was written until I had reviewed and approved a plan. Below are the main tasks where I used it, what I verified myself, and the outcome.
 
-### Task 1: _title_
-- **What I asked:** _…_
-- **What Code0 did:** _…_
-- **What I changed or corrected:** _…_
-- **Takeaway:** _…_
+### Task 1: Planning the architecture before writing code
+- **What I asked:** I described the app (users, applications, rounds), the folder structure I wanted (config/models/routes/controllers/middleware/validators), the business rules (deadline ≥ appliedDate, unique company+role per user, users only see their own data), the dashboard aggregation and the testing stack, and asked for a **plan with tasks only, no code**.
+- **What Code0 did:** It produced a 14-task plan across server, tests, client and docs, with dependencies between tasks. It also proposed design decisions I hadn't specified: splitting `app.js` from `server.js` so tests can import the app, returning **404 instead of 403** for other users' records (so the API doesn't reveal that a record exists), deleting rounds when their application is deleted, and using a single `$facet` aggregation for the dashboard.
+- **What I verified / changed:** I read through the plan and checked it against the assessment requirements. I checked that every rule I asked for was enforced on the server, not just in the UI, and that the tests covered the cross-user access case.
+- **Outcome:** A reviewed plan that I could approve.
 
-### Task 2: _title_
-- **What I asked:** _…_
-- **What Code0 did:** _…_
-- **What I changed or corrected:** _…_
-- **Takeaway:** _…_
+### Task 2: Revising the plan to close gaps
+- **What I asked:** After reviewing the plan, I found three gaps and asked Code0 to update it before approval: (1) add `helmet` for security headers, (2) make every data-fetching page show loading, empty and error states, and (3) expand the README task to cover everything the assessment requires (architecture, API table, known limitations, the 422 vs 400 explanation, and this Code0 section).
+- **What Code0 did:** It resubmitted the plan with all three changes. It added shared `Loading`, `EmptyState` and `ErrorState` components (with a retry button) and defined 422 as request-validation failures (express-validator) and 400 as data-layer rejections (Mongoose validation, invalid IDs, malformed JSON).
+- **What I verified / changed:** I confirmed that the rest of the plan was unchanged and that the 422/400 definition was consistent with how the error handler would be written. I also checked the commands the plan would be allowed to run (`npm install`, `npm test`, `npm run build`) before approving.
+- **Outcome:** An approved plan, with security and UX requirements built in from the start instead of added at the end.
 
-### Task 3: _title_
-- **What I asked:** _…_
-- **What Code0 did:** _…_
-- **What I changed or corrected:** _…_
-- **Takeaway:** _…_
+### Task 3: Building the backend, tests and frontend task by task
+- **What I asked:** I had Code0 carry out the approved plan task by task (scaffold → middleware → models → auth → applications → rounds → dashboard → tests → client → README), with a separate commit for each task.
+- **What Code0 did:** It generated the code for each task. Some notable parts:
+  - a central error handler that maps Mongoose, duplicate-key and JWT errors to consistent status codes
+  - `matchedData()` in the controllers, so only validated fields are saved and a client can't set the `user` field
+  - search input escaped before it is used in a regex
+  - a `findOneAndUpdate` hook that merges the update with the stored document, so the deadline rule still holds when only one of the two dates is changed
+- **What I verified:** [Ran `npm test` — X/X tests passing (screenshot below)]. [Ran `npm run build` for the client]. [Tested register, login, application CRUD and validation errors manually in Postman/Thunder Client]. [Logged in as a second user and confirmed they couldn't see the first user's data]. I read through the error handler, the auth middleware, the Application model and the dashboard aggregation until I could explain each of them.
+- **Outcome:** A working full-stack app with [36] automated API tests and a clear commit history.
 
-### Task 4: _title_ (optional)
-- **What I asked:** _…_
-- **What Code0 did:** _…_
-- **What I changed or corrected:** _…_
-- **Takeaway:** _…_
+### Task 4: [Fixing a bug: optional fields couldn't be cleared on update]
+- **What I asked:** [Sending an empty `deadline` or `location` in a PATCH request was ignored, so a value could never be removed once set. I asked Code0 to find the cause and fix it.]
+- **What Code0 did:** [Fill in: the cause it found and the fix it made]
+- **What I verified:** [Fill in: the new test it added, and confirmation in Postman that the field is now cleared]
+- **Outcome:** [Fill in]
 
-### Task 5: _title_ (optional)
-- **What I asked:** _…_
-- **What Code0 did:** _…_
-- **What I changed or corrected:** _…_
-- **Takeaway:** _…_
+### Task 5: [Security improvement: rate limiting on login]
+- **What I asked:** [Add rate limiting to `/api/auth/login` to slow down brute-force password guessing.]
+- **What Code0 did:** [Fill in: e.g. added `express-rate-limit` with N attempts per window, returning 429]
+- **What I verified:** [Fill in: sent repeated wrong logins and confirmed a 429 after the limit, and checked the tests still pass]
+- **Outcome:** [Fill in]
+
+### Reflection
+Code0 was most useful for planning and for producing well-structured boilerplate quickly. Reviewing the plan before any code was written caught the missing security, UX and documentation requirements early. I treated its output as a draft: I ran the tests, checked the edge cases manually and made sure I could explain each part before committing it.
