@@ -17,7 +17,10 @@ if (env.NODE_ENV !== 'test') app.use(morgan('dev'));
 
 app.get('/api/health', (req, res) => success(res, 200, 'OK', { status: 'up' }));
 
-// Feature routes (auth, applications, rounds, dashboard) are mounted here in later tasks.
+app.use('/api/auth', require('./routes/authRoutes'));
+app.use('/api/applications', require('./routes/applicationRoutes'));
+app.use('/api/rounds', require('./routes/roundRoutes'));
+app.use('/api/dashboard', require('./routes/dashboardRoutes'));
 
 app.use(notFound);
 app.use(errorHandler);
