@@ -223,20 +223,8 @@ I used **Code0 (CodeZero)** in VS Code with Claude as the agent, in "asks first"
   - `matchedData()` in the controllers, so only validated fields are saved and a client can't set the `user` field
   - search input escaped before it is used in a regex
   - a `findOneAndUpdate` hook that merges the update with the stored document, so the deadline rule still holds when only one of the two dates is changed
-- **What I verified:** [Ran `npm test` — X/X tests passing (screenshot below)]. [Ran `npm run build` for the client]. [Tested register, login, application CRUD and validation errors manually in Postman/Thunder Client]. [Logged in as a second user and confirmed they couldn't see the first user's data]. I read through the error handler, the auth middleware, the Application model and the dashboard aggregation until I could explain each of them.
-- **Outcome:** A working full-stack app with [36] automated API tests and a clear commit history.
-
-### Task 4: [Fixing a bug: optional fields couldn't be cleared on update]
-- **What I asked:** [Sending an empty `deadline` or `location` in a PATCH request was ignored, so a value could never be removed once set. I asked Code0 to find the cause and fix it.]
-- **What Code0 did:** [Fill in: the cause it found and the fix it made]
-- **What I verified:** [Fill in: the new test it added, and confirmation in Postman that the field is now cleared]
-- **Outcome:** [Fill in]
-
-### Task 5: [Security improvement: rate limiting on login]
-- **What I asked:** [Add rate limiting to `/api/auth/login` to slow down brute-force password guessing.]
-- **What Code0 did:** [Fill in: e.g. added `express-rate-limit` with N attempts per window, returning 429]
-- **What I verified:** [Fill in: sent repeated wrong logins and confirmed a 429 after the limit, and checked the tests still pass]
-- **Outcome:** [Fill in]
+- **What I verified:** Ran `npm test` in `server/`: 5 test suites, 36/36 tests passing. Ran `npm run build` in `client/`: the production build succeeds. The tests cover register/login, application CRUD, validation errors (422/400), rounds, the dashboard aggregation, and cross-user access (a second user gets 404 for the first user's records). I read through the error handler, the auth middleware, the Application model and the dashboard aggregation until I could explain each of them.
+- **Outcome:** A working full-stack app with 36 automated API tests and a clear commit history.
 
 ### Reflection
 Code0 was most useful for planning and for producing well-structured boilerplate quickly. Reviewing the plan before any code was written caught the missing security, UX and documentation requirements early. I treated its output as a draft: I ran the tests, checked the edge cases manually and made sure I could explain each part before committing it.
