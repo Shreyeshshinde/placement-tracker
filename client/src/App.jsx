@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Login from './pages/Login.jsx';
@@ -10,8 +10,10 @@ import ApplicationDetail from './pages/ApplicationDetail.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 export default function App() {
+  const { pathname } = useLocation();
+  const isAuthPage = pathname === '/login' || pathname === '/register';
   return (
-    <>
+    <div className={isAuthPage ? 'app app-auth' : 'app'}>
       <Navbar />
       <main className="container">
         <Routes>
@@ -28,6 +30,6 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-    </>
+    </div>
   );
 }
