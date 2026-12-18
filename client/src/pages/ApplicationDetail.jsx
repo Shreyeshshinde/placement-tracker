@@ -1,7 +1,7 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useState } from 'react';
 import { ArrowLeft, Calendar, CalendarClock, ExternalLink, IndianRupee, MapPin, Pencil, StickyNote, Tag, Trash2 } from 'lucide-react';
-import api, { parseError, unwrap } from '../api/client.js';
+import api, { STATUSES, parseError, unwrap } from '../api/client.js';
 import useFetch from '../hooks/useFetch.js';
 import Loading from '../components/Loading.jsx';
 import ErrorState from '../components/ErrorState.jsx';
@@ -16,10 +16,24 @@ export default function ApplicationDetail() {
   const toast = useToast();
   const confirm = useConfirm();
   const [deleteError, setDeleteError] = useState('');
-  const { data: app, loading, error, reload } = useFetch(() => unwrap(api.get(`/applications/${id}`)), [id]);
+  const { data: app, loading, error, reload, setData } = useFetch(() => unwrap(api.get(`/applications/${id}`)), [id]);
 
   if (loading) return <Loading label="Loading application…" />;
   if (error) return <ErrorState message={error} onRetry={reload} />;
+
+  // Quick status change: no need to open the edit form.
+  async function handleStatusChange(newStatus) {
+    const previous = app.status;
+    if (newStatus === previous) return;
+    setData((d) => ({ ...d, status: newStatus }));
+    try {
+      await api.patch(`/applications/${id}`, { status: newStatus });
+      toast.success(`Status changed to ${newStatus}`);
+    } catch (err) {
+      setData((d) => ({ ...d, status: previous }));
+      toast.error(parseError(err).message || 'Could not update status');
+    }
+  }
 
   async function handleDelete() {
     if (!(await confirm({ title: `Delete ${app.company}?`, message: `${app.role} and all its rounds will be permanently deleted.` }))) return;
@@ -54,7 +68,16 @@ export default function ApplicationDetail() {
 
       <section className="card details">
         <dl>
-          <dt><Tag size={15} /> Status</dt><dd><span className={statusClass(app.status)}>{app.status}</span></dd>
+          <dt><Tag size={15} /> Status</dt><dd>
+            <select
+              className={`status-select ${statusClass(app.status)}`}
+              value={app.status}
+              onChange={(e) => handleStatusChange(e.target.value)}
+              aria-label="Change status"
+            >
+              {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </dd>
           <dt><MapPin size={15} /> Location</dt><dd>{app.location || '—'}</dd>
           <dt><IndianRupee size={15} /> CTC</dt><dd>{app.ctc != null ? `${app.ctc} LPA` : '—'}</dd>
           <dt><Calendar size={15} /> Applied</dt><dd>{formatDate(app.appliedDate)}</dd>
