@@ -1,12 +1,10 @@
 // Smoke tests for the scaffold, middleware and models. The full suites
 // (auth, applications, rounds, dashboard) come in a later task.
 const mongoose = require('mongoose');
-const { MongoMemoryServer } = require('mongodb-memory-server');
-const request = require('supertest');
 const jwt = require('jsonwebtoken');
 const express = require('express');
 
-const app = require('../src/app');
+const { app, request, useTestDb } = require('./helpers');
 const env = require('../src/config/env');
 const auth = require('../src/middleware/auth');
 const errorHandler = require('../src/middleware/errorHandler');
@@ -14,19 +12,7 @@ const User = require('../src/models/User');
 const Application = require('../src/models/Application');
 const Round = require('../src/models/Round');
 
-let mongo;
-beforeAll(async () => {
-  mongo = await MongoMemoryServer.create();
-  await mongoose.connect(mongo.getUri());
-  await mongoose.syncIndexes();
-});
-afterEach(async () => {
-  await Promise.all(Object.values(mongoose.connection.collections).map((c) => c.deleteMany({})));
-});
-afterAll(async () => {
-  await mongoose.disconnect();
-  await mongo.stop();
-});
+useTestDb();
 
 describe('app scaffold', () => {
   it('health check uses the standard shape and helmet headers', async () => {
