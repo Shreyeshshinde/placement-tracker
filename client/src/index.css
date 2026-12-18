@@ -329,3 +329,23 @@ body { transition: background-color 0.2s, color 0.2s; }
 .metric-value { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
 .metric-label { font-weight: 600; font-size: 0.9rem; }
 .metric-hint { font-size: 0.8rem; }
+
+/* ===== Celebration / motivation pop-up ===== */
+.celebrate { --c1: #5b4bff; --c2: #c026d3; position: relative; z-index: 2; width: 100%; max-width: 430px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 22px; padding: 2rem 1.75rem 1.6rem; text-align: center; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.3); overflow: hidden; animation: celebrate-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.celebrate::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 6px; background: linear-gradient(90deg, var(--c1), var(--c2)); }
+.celebrate-rejected { --c1: #f59e0b; --c2: #ef4444; }
+.celebrate-oa { --c1: #f59e0b; --c2: #eab308; }
+.celebrate-interview { --c1: #7c3aed; --c2: #3b82f6; }
+.celebrate-offer { --c1: #16a34a; --c2: #22d3ee; }
+.celebrate-emoji { display: inline-grid; place-items: center; width: 84px; height: 84px; font-size: 2.8rem; border-radius: 50%; background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 18%, transparent), color-mix(in srgb, var(--c2) 18%, transparent)); animation: emoji-bounce 0.9s ease-out 0.2s both; }
+.celebrate h3 { margin: 0.9rem 0 0.5rem; font-size: 1.35rem; letter-spacing: -0.02em; background: linear-gradient(90deg, var(--c1), var(--c2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.celebrate p { margin: 0 0 1rem; color: var(--muted); line-height: 1.55; }
+.celebrate-tip { text-align: left; font-size: 0.88rem; padding: 0.75rem 0.9rem; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 1.25rem; line-height: 1.5; }
+.celebrate-btn { background: linear-gradient(90deg, var(--c1), var(--c2)); }
+.celebrate-btn:hover { background: linear-gradient(90deg, var(--c1), var(--c2)); }
+@keyframes celebrate-in { from { opacity: 0; transform: scale(0.8) translateY(20px); } to { opacity: 1; transform: none; } }
+@keyframes emoji-bounce { 0% { transform: scale(0); } 55% { transform: scale(1.2) rotate(-8deg); } 75% { transform: scale(0.95) rotate(4deg); } 100% { transform: scale(1); } }
+.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+.confetti span { position: absolute; top: -20px; border-radius: 2px; animation-name: confetti-fall; animation-timing-function: cubic-bezier(0.25, 0.6, 0.5, 1); animation-fill-mode: forwards; }
+@keyframes confetti-fall { 0% { opacity: 1; translate: 0 0; rotate: 0deg; } 100% { opacity: 0.2; translate: 30px 105vh; rotate: 720deg; } }
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } }

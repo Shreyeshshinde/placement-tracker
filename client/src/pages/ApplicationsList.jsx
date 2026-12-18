@@ -7,6 +7,7 @@ import Loading from '../components/Loading.jsx';
 import ErrorState from '../components/ErrorState.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import { useConfirm } from '../context/ConfirmContext.jsx';
+import { useCelebrate } from '../context/CelebrationContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { formatDate, statusClass } from '../utils/format.js';
 
@@ -23,6 +24,7 @@ export default function ApplicationsList() {
   const [actionError, setActionError] = useState('');
   const toast = useToast();
   const confirm = useConfirm();
+  const celebrate = useCelebrate();
 
   const { data, loading, error, reload, setData } = useFetch(
     () => unwrap(api.get('/applications', {
@@ -74,7 +76,7 @@ export default function ApplicationsList() {
     setRowStatus(newStatus);
     try {
       await api.patch(`/applications/${app._id}`, { status: newStatus });
-      toast.success(`${app.company} moved to ${newStatus}`);
+      if (!celebrate(newStatus, app.company)) toast.success(`${app.company} moved to ${newStatus}`);
       // Under a status filter the row no longer belongs on this page.
       if (status && status !== newStatus) reload();
     } catch (err) {
