@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { parseError } from '../api/client.js';
 import { useToast } from '../context/ToastContext.jsx';
+import { Briefcase } from 'lucide-react';
 import Field from '../components/Field.jsx';
 
 export default function Register() {
@@ -32,8 +33,10 @@ export default function Register() {
   };
 
   return (
-    <div className="auth-card card">
+    <div className="auth-card card fade-in">
+      <div className="auth-logo"><Briefcase size={22} /></div>
       <h1>Create account</h1>
+      <p className="muted auth-sub">Start tracking every application in one place.</p>
       {error.message && <div className="alert alert-error" role="alert">{error.message}</div>}
       <form onSubmit={onSubmit} noValidate>
         <Field label="Name" name="name" autoComplete="name" required

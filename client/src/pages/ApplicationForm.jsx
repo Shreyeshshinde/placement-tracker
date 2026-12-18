@@ -70,7 +70,7 @@ export default function ApplicationForm() {
 
   const fe = error.fieldErrors;
   return (
-    <div className="card form-card">
+    <div className="card form-card fade-in">
       <h1>{isEdit ? 'Edit application' : 'New application'}</h1>
       {error.message && <div className="alert alert-error" role="alert">{error.message}</div>}
       <form onSubmit={onSubmit} noValidate className="grid-form">

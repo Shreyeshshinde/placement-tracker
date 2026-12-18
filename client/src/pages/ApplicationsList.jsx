@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { ChevronLeft, ChevronRight, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import api, { STATUSES, parseError, unwrap } from '../api/client.js';
 import useFetch from '../hooks/useFetch.js';
 import Loading from '../components/Loading.jsx';
@@ -60,20 +61,23 @@ export default function ApplicationsList() {
   const filtered = Boolean(status || q);
 
   return (
-    <div>
+    <div className="fade-in">
       <div className="page-header">
         <h1>Applications</h1>
-        <Link to="/applications/new" className="btn btn-primary">+ Add application</Link>
+        <Link to="/applications/new" className="btn btn-primary"><Plus size={16} /> Add application</Link>
       </div>
 
       <div className="toolbar">
-        <input
+        <div className="search-box">
+          <Search size={16} />
+          <input
           type="search"
           placeholder="Search company, role, location…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           aria-label="Search applications"
-        />
+          />
+        </div>
         <select value={status} onChange={(e) => update({ status: e.target.value, page: '' })} aria-label="Filter by status">
           <option value="">All statuses</option>
           {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -114,14 +118,14 @@ export default function ApplicationsList() {
               <tbody>
                 {data.items.map((a) => (
                   <tr key={a._id}>
-                    <td><Link to={`/applications/${a._id}`}><strong>{a.company}</strong></Link></td>
+                    <td><Link to={`/applications/${a._id}`} className="company-cell"><span className="company-avatar">{a.company.charAt(0).toUpperCase()}</span><strong>{a.company}</strong></Link></td>
                     <td>{a.role}</td>
                     <td><span className={statusClass(a.status)}>{a.status}</span></td>
                     <td>{formatDate(a.appliedDate)}</td>
                     <td>{formatDate(a.deadline)}</td>
                     <td className="actions">
-                      <Link to={`/applications/${a._id}/edit`} className="btn btn-small">Edit</Link>
-                      <button type="button" className="btn btn-small btn-danger" onClick={() => handleDelete(a)}>Delete</button>
+                      <Link to={`/applications/${a._id}/edit`} className="icon-btn" title="Edit" aria-label={`Edit ${a.company}`}><Pencil size={16} /></Link>
+                      <button type="button" className="icon-btn icon-btn-danger" title="Delete" aria-label={`Delete ${a.company}`} onClick={() => handleDelete(a)}><Trash2 size={16} /></button>
                     </td>
                   </tr>
                 ))}
@@ -131,9 +135,9 @@ export default function ApplicationsList() {
 
           {data.pagination.pages > 1 && (
             <div className="pagination">
-              <button type="button" className="btn" disabled={page <= 1} onClick={() => update({ page: String(page - 1) })}>Previous</button>
+              <button type="button" className="btn" disabled={page <= 1} onClick={() => update({ page: String(page - 1) })}><ChevronLeft size={16} /> Previous</button>
               <span>Page {page} of {data.pagination.pages}</span>
-              <button type="button" className="btn" disabled={page >= data.pagination.pages} onClick={() => update({ page: String(page + 1) })}>Next</button>
+              <button type="button" className="btn" disabled={page >= data.pagination.pages} onClick={() => update({ page: String(page + 1) })}>Next <ChevronRight size={16} /></button>
             </div>
           )}
         </>

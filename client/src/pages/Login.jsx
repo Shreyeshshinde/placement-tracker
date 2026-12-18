@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { parseError } from '../api/client.js';
 import { useToast } from '../context/ToastContext.jsx';
+import { Briefcase } from 'lucide-react';
 import Field from '../components/Field.jsx';
 
 export default function Login() {
@@ -34,8 +35,10 @@ export default function Login() {
   };
 
   return (
-    <div className="auth-card card">
+    <div className="auth-card card fade-in">
+      <div className="auth-logo"><Briefcase size={22} /></div>
       <h1>Log in</h1>
+      <p className="muted auth-sub">Welcome back — sign in to your tracker.</p>
       {error.message && <div className="alert alert-error" role="alert">{error.message}</div>}
       <form onSubmit={onSubmit} noValidate>
         <Field label="Email" name="email" type="email" autoComplete="email" required

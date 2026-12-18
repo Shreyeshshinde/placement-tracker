@@ -1,5 +1,6 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useState } from 'react';
+import { ArrowLeft, Calendar, CalendarClock, ExternalLink, IndianRupee, MapPin, Pencil, StickyNote, Tag, Trash2 } from 'lucide-react';
 import api, { parseError, unwrap } from '../api/client.js';
 import useFetch from '../hooks/useFetch.js';
 import Loading from '../components/Loading.jsx';
@@ -32,27 +33,33 @@ export default function ApplicationDetail() {
   }
 
   return (
-    <div>
-      <Link to="/applications" className="muted">← All applications</Link>
+    <div className="fade-in">
+      <Link to="/applications" className="back-link"><ArrowLeft size={16} /> All applications</Link>
       <div className="page-header">
-        <h1>{app.company} <span className="muted">— {app.role}</span></h1>
+        <div className="title-block">
+          <span className="company-avatar company-avatar-lg">{app.company.charAt(0).toUpperCase()}</span>
+          <div>
+            <h1>{app.company}</h1>
+            <p className="muted subtitle">{app.role}</p>
+          </div>
+        </div>
         <div className="actions">
-          <Link to={`/applications/${id}/edit`} className="btn">Edit</Link>
-          <button type="button" className="btn btn-danger" onClick={handleDelete}>Delete</button>
+          <Link to={`/applications/${id}/edit`} className="btn"><Pencil size={16} /> Edit</Link>
+          <button type="button" className="btn btn-danger" onClick={handleDelete}><Trash2 size={16} /> Delete</button>
         </div>
       </div>
       {deleteError && <div className="alert alert-error" role="alert">{deleteError}</div>}
 
       <section className="card details">
         <dl>
-          <dt>Status</dt><dd><span className={statusClass(app.status)}>{app.status}</span></dd>
-          <dt>Location</dt><dd>{app.location || '—'}</dd>
-          <dt>CTC</dt><dd>{app.ctc != null ? `${app.ctc} LPA` : '—'}</dd>
-          <dt>Applied</dt><dd>{formatDate(app.appliedDate)}</dd>
-          <dt>Deadline</dt><dd>{formatDate(app.deadline)}</dd>
-          <dt>Job link</dt>
+          <dt><Tag size={15} /> Status</dt><dd><span className={statusClass(app.status)}>{app.status}</span></dd>
+          <dt><MapPin size={15} /> Location</dt><dd>{app.location || '—'}</dd>
+          <dt><IndianRupee size={15} /> CTC</dt><dd>{app.ctc != null ? `${app.ctc} LPA` : '—'}</dd>
+          <dt><Calendar size={15} /> Applied</dt><dd>{formatDate(app.appliedDate)}</dd>
+          <dt><CalendarClock size={15} /> Deadline</dt><dd>{formatDate(app.deadline)}</dd>
+          <dt><ExternalLink size={15} /> Job link</dt>
           <dd>{app.jobLink ? <a href={app.jobLink} target="_blank" rel="noopener noreferrer">{app.jobLink}</a> : '—'}</dd>
-          <dt>Notes</dt><dd className="pre">{app.notes || '—'}</dd>
+          <dt><StickyNote size={15} /> Notes</dt><dd className="pre">{app.notes || '—'}</dd>
         </dl>
       </section>
 
