@@ -4,12 +4,14 @@ import api, { parseError, unwrap } from '../api/client.js';
 import useFetch from '../hooks/useFetch.js';
 import Loading from '../components/Loading.jsx';
 import ErrorState from '../components/ErrorState.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 import RoundsSection from '../components/RoundsSection.jsx';
 import { formatDate, statusClass } from '../utils/format.js';
 
 export default function ApplicationDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const toast = useToast();
   const [deleteError, setDeleteError] = useState('');
   const { data: app, loading, error, reload } = useFetch(() => unwrap(api.get(`/applications/${id}`)), [id]);
 
@@ -20,9 +22,12 @@ export default function ApplicationDetail() {
     if (!window.confirm(`Delete ${app.company} — ${app.role}? Its rounds will be deleted too.`)) return;
     try {
       await api.delete(`/applications/${id}`);
+      toast.success(`${app.company} deleted`);
       navigate('/applications');
     } catch (err) {
-      setDeleteError(parseError(err).message);
+      const msg = parseError(err).message;
+      setDeleteError(msg);
+      toast.error(msg);
     }
   }
 

@@ -4,6 +4,7 @@ import api, { STATUSES, parseError, unwrap } from '../api/client.js';
 import useFetch from '../hooks/useFetch.js';
 import Loading from '../components/Loading.jsx';
 import ErrorState from '../components/ErrorState.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 import Field from '../components/Field.jsx';
 import { toDateInput } from '../utils/format.js';
 
@@ -16,6 +17,7 @@ export default function ApplicationForm() {
   const { id } = useParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
+  const toast = useToast();
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState({ message: '', fieldErrors: {} });
   const [submitting, setSubmitting] = useState(false);
@@ -56,9 +58,12 @@ export default function ApplicationForm() {
       const saved = isEdit
         ? await unwrap(api.patch(`/applications/${id}`, payload))
         : await unwrap(api.post('/applications', payload));
+      toast.success(isEdit ? 'Changes saved' : `${saved.company} added`);
       navigate(`/applications/${saved._id}`);
     } catch (err) {
-      setError(parseError(err));
+      const parsed = parseError(err);
+      setError(parsed);
+      toast.error(parsed.message || 'Could not save application');
       setSubmitting(false);
     }
   };

@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { parseError } from '../api/client.js';
+import { useToast } from '../context/ToastContext.jsx';
 import Field from '../components/Field.jsx';
 
 export default function Register() {
   const { register, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const toast = useToast();
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState({ message: '', fieldErrors: {} });
   const [submitting, setSubmitting] = useState(false);
@@ -21,6 +23,7 @@ export default function Register() {
     setError({ message: '', fieldErrors: {} });
     try {
       await register(form.name, form.email, form.password);
+      toast.success('Account created. Welcome!');
       navigate('/dashboard', { replace: true });
     } catch (err) {
       setError(parseError(err));

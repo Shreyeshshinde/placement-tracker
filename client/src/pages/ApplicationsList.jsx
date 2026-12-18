@@ -5,6 +5,7 @@ import useFetch from '../hooks/useFetch.js';
 import Loading from '../components/Loading.jsx';
 import ErrorState from '../components/ErrorState.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 import { formatDate, statusClass } from '../utils/format.js';
 
 const LIMIT = 10;
@@ -16,6 +17,7 @@ export default function ApplicationsList() {
   const page = Number(params.get('page')) || 1;
   const [search, setSearch] = useState(q);
   const [actionError, setActionError] = useState('');
+  const toast = useToast();
 
   const { data, loading, error, reload } = useFetch(
     () => unwrap(api.get('/applications', {
@@ -44,11 +46,14 @@ export default function ApplicationsList() {
     setActionError('');
     try {
       await api.delete(`/applications/${app._id}`);
+      toast.success(`${app.company} deleted`);
       // If that was the last item on this page, step back a page.
       if (data.items.length === 1 && page > 1) update({ page: String(page - 1) });
       else reload();
     } catch (err) {
-      setActionError(parseError(err).message);
+      const msg = parseError(err).message;
+      setActionError(msg);
+      toast.error(msg);
     }
   }
 

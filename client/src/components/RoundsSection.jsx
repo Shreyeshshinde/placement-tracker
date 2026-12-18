@@ -4,6 +4,7 @@ import useFetch from '../hooks/useFetch.js';
 import Loading from './Loading.jsx';
 import ErrorState from './ErrorState.jsx';
 import EmptyState from './EmptyState.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 import Field from './Field.jsx';
 import { formatDate, toDateInput } from '../utils/format.js';
 
@@ -20,6 +21,7 @@ export default function RoundsSection({ applicationId }) {
   const [formError, setFormError] = useState({ message: '', fieldErrors: {} });
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState('');
+  const toast = useToast();
 
   const openAdd = () => {
     setForm(EMPTY);
@@ -44,10 +46,13 @@ export default function RoundsSection({ applicationId }) {
     try {
       if (editingId) await api.patch(`/rounds/${editingId}`, form);
       else await api.post(`/applications/${applicationId}/rounds`, form);
+      toast.success(editingId ? 'Round updated' : 'Round added');
       setShowForm(false);
       reload();
     } catch (err) {
-      setFormError(parseError(err));
+      const parsed = parseError(err);
+      setFormError(parsed);
+      toast.error(parsed.message || 'Could not save round');
     } finally {
       setSaving(false);
     }
@@ -58,9 +63,12 @@ export default function RoundsSection({ applicationId }) {
     setActionError('');
     try {
       await api.delete(`/rounds/${r._id}`);
+      toast.success('Round deleted');
       reload();
     } catch (err) {
-      setActionError(parseError(err).message);
+      const msg = parseError(err).message;
+      setActionError(msg);
+      toast.error(msg);
     }
   }
 

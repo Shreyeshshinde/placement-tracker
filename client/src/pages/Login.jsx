@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { parseError } from '../api/client.js';
+import { useToast } from '../context/ToastContext.jsx';
 import Field from '../components/Field.jsx';
 
 export default function Login() {
   const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const toast = useToast();
   const location = useLocation();
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState({ message: '', fieldErrors: {} });
@@ -23,6 +25,7 @@ export default function Login() {
     setError({ message: '', fieldErrors: {} });
     try {
       await login(form.email, form.password);
+      toast.success('Welcome back!');
       navigate(from, { replace: true });
     } catch (err) {
       setError(parseError(err));
