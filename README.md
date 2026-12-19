@@ -194,18 +194,21 @@ npm test
 
 ## Screenshots
 
-> **[confirm]** Add these images to `docs/screenshots/`, then replace each code span below with the image itself (remove the backticks).
+**Dashboard:** welcome banner, status cards, and the pipeline bar with response rate, active applications and offers
 
-| Screen | Screenshot |
-|---|---|
-| Login / Register | `![Login](docs/screenshots/login.png)` |
-| Dashboard (pipeline, stat cards, deadlines) | `![Dashboard](docs/screenshots/dashboard.png)` |
-| Dashboard in dark mode | `![Dark mode](docs/screenshots/dark-mode.png)` |
-| Applications list (status dropdown, sorting) | `![Applications](docs/screenshots/applications.png)` |
-| Application form | `![Form](docs/screenshots/application-form.png)` |
-| Application detail and rounds | `![Detail](docs/screenshots/application-detail.png)` |
-| Celebration pop-up (Interview or Offer) | `![Celebration](docs/screenshots/celebration.png)` |
-| Motivation pop-up (Rejected) | `![Motivation](docs/screenshots/motivation.png)` |
+![Dashboard](docs/screenshots/dashboard.png)
+
+**Dashboard in dark mode**
+
+![Dark mode](docs/screenshots/dark-mode.png)
+
+**Applications list:** search, status filter, sortable columns and the inline status dropdown
+
+![Applications](docs/screenshots/applications.png)
+
+**Celebration pop-up:** shown when an application moves to Interview, with confetti and a prep tip
+
+![Celebration pop-up](docs/screenshots/celebration.png)
 
 ## Known limitations
 
