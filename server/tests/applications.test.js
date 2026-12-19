@@ -65,6 +65,39 @@ describe('applications CRUD', () => {
   });
 });
 
+describe('clearing optional fields on update', () => {
+  it("removes optional fields sent as '' or null", async () => {
+    const id = (await create(a)).body.data._id;
+
+    const res = await a.auth(request(app).patch(`/api/applications/${id}`))
+      .send({ deadline: '', location: '', ctc: null, jobLink: '', notes: '' });
+    expect(res.status).toBe(200);
+    for (const f of ['deadline', 'location', 'ctc', 'jobLink', 'notes']) {
+      expect(res.body.data).not.toHaveProperty(f);
+    }
+
+    // Check the stored document too, not just the response.
+    const got = await a.auth(request(app).get(`/api/applications/${id}`));
+    expect(got.body.data).not.toHaveProperty('deadline');
+    expect(got.body.data).not.toHaveProperty('ctc');
+    expect(got.body.data.company).toBe('Acme');
+  });
+
+  it('allows moving appliedDate past the old deadline while clearing the deadline', async () => {
+    const id = (await create(a)).body.data._id;
+    const res = await a.auth(request(app).patch(`/api/applications/${id}`))
+      .send({ appliedDate: '2026-07-01', deadline: '' });
+    expect(res.status).toBe(200);
+    expect(res.body.data).not.toHaveProperty('deadline');
+  });
+
+  it('still rejects emptying a required field with 422', async () => {
+    const id = (await create(a)).body.data._id;
+    const res = await a.auth(request(app).patch(`/api/applications/${id}`)).send({ company: '' });
+    expect(res.status).toBe(422);
+  });
+});
+
 describe('applications validation', () => {
   it('422 for missing fields, bad status, bad URL', async () => {
     const res = await create(a, { status: 'Ghosted', jobLink: 'not a url' });

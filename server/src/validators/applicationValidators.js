@@ -14,7 +14,8 @@ const deadlineAfterApplied = body('deadline').custom((deadline, { req }) => {
 });
 
 function fieldRules({ partial }) {
-  const required = (chain, msg) => (partial ? chain.optional() : chain.notEmpty().withMessage(msg));
+  // On update a required field may be omitted, but if it is sent it must not be empty.
+  const required = (chain, msg) => (partial ? chain.optional() : chain).notEmpty().withMessage(msg);
   const opt = { values: 'falsy' };
   return [
     required(body('company').trim(), 'Company is required')

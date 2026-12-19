@@ -56,7 +56,8 @@ export default function ApplicationForm() {
     setError({ message: '', fieldErrors: {} });
     try {
       const payload = { ...form };
-      if (payload.ctc === '') delete payload.ctc;
+      // On create an empty CTC is just omitted; on edit '' tells the API to clear it.
+      if (payload.ctc === '' && !isEdit) delete payload.ctc;
       const saved = isEdit
         ? await unwrap(api.patch(`/applications/${id}`, payload))
         : await unwrap(api.post('/applications', payload));

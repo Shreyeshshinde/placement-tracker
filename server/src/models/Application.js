@@ -53,6 +53,8 @@ applicationSchema.pre('findOneAndUpdate', async function checkDeadlineOnUpdate()
   // Plain fields can sit at the top level while $set also exists (timestamps
   // add $set.updatedAt), so read both.
   const set = { ...update, ...(update.$set || {}) };
+  // A deadline being removed counts as "no deadline", which is always valid.
+  if (update.$unset && 'deadline' in update.$unset) set.deadline = null;
   if (!('appliedDate' in set) && !('deadline' in set)) return;
 
   const current = await this.model.findOne(this.getQuery()).select('appliedDate deadline').lean();

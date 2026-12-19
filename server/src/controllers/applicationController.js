@@ -48,11 +48,28 @@ const getOne = asyncHandler(async (req, res) => {
   return success(res, 200, 'Application fetched', app);
 });
 
+// Optional fields a client may clear by sending '' or null.
+const CLEARABLE = ['location', 'ctc', 'deadline', 'jobLink', 'notes'];
+
 // PATCH /api/applications/:id
+// Validated values go to $set; cleared optional fields go to $unset, so they
+// are removed rather than ignored (validation skips empty optional values).
 const update = asyncHandler(async (req, res) => {
+  const $set = bodyData(req);
+  const $unset = {};
+  for (const field of CLEARABLE) {
+    const raw = req.body?.[field];
+    if (raw === '' || raw === null) {
+      $unset[field] = '';
+      delete $set[field];
+    }
+  }
+  const changes = { $set };
+  if (Object.keys($unset).length) changes.$unset = $unset;
+
   const app = await Application.findOneAndUpdate(
     { _id: req.params.id, user: req.user.id },
-    { $set: bodyData(req) },
+    changes,
     { new: true, runValidators: true }
   );
   if (!app) throw new ApiError(404, 'Application not found');
