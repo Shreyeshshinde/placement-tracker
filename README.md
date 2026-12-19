@@ -194,6 +194,10 @@ npm test
 
 ## Screenshots
 
+**Login**
+
+![Login](docs/screenshots/login.png)
+
 **Dashboard:** welcome banner, status cards, and the pipeline bar with response rate, active applications and offers
 
 ![Dashboard](docs/screenshots/dashboard.png)
